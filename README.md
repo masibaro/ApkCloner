@@ -7,3 +7,12 @@ APK(파일 또는 설치된 앱)를 고르면 패키지명·앱 이름을 바꾼
 - 한계: 분할 APK 미지원, 서명/패키지명 검사·소셜로그인·Firebase 앱은 동작하지 않을 수 있음
 
 빌드: `./build.sh` → `ApkCloner.apk` (JDK17, aapt2, dalvik-exchange, apksigner 필요; tools/android-all.jar 는 Maven `org.robolectric:android-all:14-robolectric-10818077`)
+
+`tools/android-all.jar`는 137MB로 GitHub 100MB 제한을 넘어 저장소에 포함하지 않습니다. `build.sh` 사용 전에 받아서 `tools/`에 넣으세요.
+
+```sh
+mkdir -p tools
+curl -fsSL -o tools/android-all.jar https://repo1.maven.org/maven2/org/robolectric/android-all/14-robolectric-10818077/android-all-14-robolectric-10818077.jar
+```
+
+GitHub Actions 빌드는 이 파일을 자동으로 받아서 빌드합니다.
