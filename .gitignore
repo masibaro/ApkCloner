@@ -1,0 +1,4 @@
+build/
+tools/android-all.jar
+tools/debug.keystore
+*.unsigned
