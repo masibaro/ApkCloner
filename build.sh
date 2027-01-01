@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds ApkCloner.apk without Gradle. Needs: JDK 17, aapt2, dalvik-exchange (dx), apksigner.
+# Builds ApkCloner.apk without Gradle. Needs JDK 17 and Android Build Tools.
 set -euo pipefail
 cd "$(dirname "$0")"
 export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}
@@ -20,11 +20,14 @@ javac --release 8 -encoding UTF-8 -Xlint:-options -cp "$ANDROID_JAR:$APKSIG_JAR"
   -d $B/classes $(find src -name '*.java')
 
 # only the apksig library is bundled, not the apksigner CLI
-mkdir -p $B/apksig && (cd $B/apksig && unzip -q -o "$APKSIG_JAR" 'com/android/apksig/*')
-dalvik-exchange --dex --min-sdk-version=26 --output=$B/classes.dex $B/classes $B/apksig
+mkdir -p $B/apksig $B/dex
+(cd $B/apksig && unzip -q -o "$APKSIG_JAR" 'com/android/apksig/*')
+jar cf $B/program.jar -C $B/classes . -C $B/apksig .
+# Desugar the bundled signer's Java lambdas along with the app code.
+d8 --release --min-api 26 --lib "$LINK_JAR" --output $B/dex $B/program.jar
 
 cp $B/base.apk $B/unsigned.apk
-(cd $B && zip -q -j unsigned.apk classes.dex)
+zip -q -j $B/unsigned.apk $B/dex/classes*.dex
 
 if [ ! -f tools/debug.keystore ]; then
   keytool -genkeypair -keystore tools/debug.keystore -storepass android -keypass android \
