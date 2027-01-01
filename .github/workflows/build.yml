@@ -1,0 +1,33 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aapt2 apksigner dalvik-exchange android-sdk-platform-23 zip unzip
+      - name: Download android-all.jar
+        run: |
+          mkdir -p tools
+          curl -fsSL -o tools/android-all.jar https://repo1.maven.org/maven2/org/robolectric/android-all/14-robolectric-10818077/android-all-14-robolectric-10818077.jar
+      - name: Build APK
+        run: bash build.sh
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ApkCloner-apk-${{ github.run_number }}
+          path: ApkCloner.apk
+          retention-days: 30
