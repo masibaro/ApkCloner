@@ -6,8 +6,8 @@ export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}
 export PATH="$JAVA_HOME/bin:$PATH"
 
 ANDROID_JAR=tools/android-all.jar             # compile-time API 34 classes
-LINK_JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
-APKSIG_JAR=/usr/share/java/apksigner.jar      # contains com.android.apksig
+LINK_JAR=${LINK_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
+APKSIG_JAR=${APKSIG_JAR:-/usr/share/java/apksigner.jar}      # contains com.android.apksig
 B=build
 rm -rf $B && mkdir -p $B/classes $B/res
 
