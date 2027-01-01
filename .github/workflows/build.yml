@@ -18,12 +18,19 @@ jobs:
       - name: Install Android build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y aapt2 apksigner dalvik-exchange android-sdk-platform-23 zip unzip
+          sudo apt-get install -y dalvik-exchange zip unzip
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-34" "build-tools;35.0.0"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
       - name: Download android-all.jar
         run: |
           mkdir -p tools
           curl -fsSL -o tools/android-all.jar https://repo1.maven.org/maven2/org/robolectric/android-all/14-robolectric-10818077/android-all-14-robolectric-10818077.jar
       - name: Build APK
+        env:
+          LINK_JAR: /usr/local/lib/android/sdk/platforms/android-34/android.jar
+          APKSIG_JAR: /usr/local/lib/android/sdk/build-tools/35.0.0/lib/apksigner.jar
         run: bash build.sh
       - name: Upload APK
         uses: actions/upload-artifact@v4
